@@ -1,0 +1,19 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function user() { return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data; }
+    function canManage(rid) {
+      return request.auth != null && user().status == 'active'
+        && (user().role == 'super_admin' || (user().role == 'manager' && user().restaurantId == rid));
+    }
+    // restaurants/{restaurantId}/{items|categories|logo}/{file}
+    match /restaurants/{rid}/{kind}/{file} {
+      allow read: if true;
+      allow create: if canManage(rid) && kind in ['items', 'categories', 'logo']
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if canManage(rid);
+      allow update: if false;
+    }
+  }
+}

@@ -1,0 +1,144 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- who is asking ----------
+    function userPath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function me() { return get(userPath()).data; }
+    function isStaff() { return request.auth != null && exists(userPath()) && me().status == 'active'; }
+    function isSuper() { return isStaff() && me().role == 'super_admin'; }
+    function isManagerOf(rid) { return isStaff() && me().role == 'manager' && me().restaurantId == rid; }
+    function canManage(rid) { return isSuper() || isManagerOf(rid); }
+    function isPublic(rid) {
+      return get(/databases/$(database)/documents/restaurants/$(rid)).data.status == 'active';
+    }
+
+    // ---------- validation ----------
+    function text(v, max) { return v is string && v.size() <= max; }
+    function name(v) { return text(v, 80) && v.size() > 0; }
+
+    function validRestaurant(d) {
+      return name(d.name) && d.status in ['active', 'inactive']
+        && text(d.address, 300) && text(d.phone, 20) && text(d.whatsapp, 20)
+        && text(d.email, 120) && text(d.description, 300) && text(d.logoUrl, 2000)
+        && d.openingHours is map && d.theme is map && d.orderingEnabled is bool;
+    }
+    function validCategory(d) {
+      return d.keys().hasOnly(['restaurantId', 'name', 'imageUrl', 'displayOrder', 'status'])
+        && name(d.name) && text(d.imageUrl, 2000) && d.displayOrder is int
+        && d.status in ['active', 'hidden'];
+    }
+    function validItem(d) {
+      return d.keys().hasOnly(['restaurantId', 'categoryId', 'name', 'description', 'price', 'imageUrl',
+          'foodType', 'stockStatus', 'isFeatured', 'isBestseller', 'isNewArrival', 'createdAt',
+          'updatedAt', 'updatedBy', 'lastLogId'])
+        && name(d.name) && text(d.description, 600) && text(d.imageUrl, 2000)
+        && d.price is number && d.price > 0 && d.price <= 100000
+        && d.foodType in ['veg', 'nonveg', 'vegan']
+        && d.stockStatus in ['in_stock', 'out_of_stock']
+        && d.isFeatured is bool && d.isBestseller is bool && d.isNewArrival is bool
+        && d.updatedAt == request.time && d.updatedBy == request.auth.uid;
+    }
+    function categoryBelongs(d) {
+      return get(/databases/$(database)/documents/categories/$(d.categoryId)).data.restaurantId == d.restaurantId;
+    }
+
+    // An item write is only accepted together with a truthful log entry.
+    function logged(itemId, rid, logId, action) {
+      let entry = getAfter(/databases/$(database)/documents/activityLogs/$(logId)).data;
+      return entry.userId == request.auth.uid && entry.itemId == itemId && entry.restaurantId == rid
+        && entry.timestamp == request.time && entry.action == action;
+    }
+    function stockLogged(itemId) {
+      let entry = getAfter(/databases/$(database)/documents/activityLogs/$(request.resource.data.lastLogId)).data;
+      return logged(itemId, resource.data.restaurantId, request.resource.data.lastLogId, 'stock_change')
+        && entry.oldValue == resource.data.stockStatus
+        && entry.newValue == request.resource.data.stockStatus;
+    }
+
+    // ---------- collections ----------
+    match /users/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || isSuper());
+      allow list: if isSuper();
+      allow write: if false; // only the server API (Admin SDK) writes accounts
+    }
+
+    match /restaurants/{rid} {
+      allow get: if resource == null ? isSuper() : (resource.data.status == 'active' || canManage(rid));
+      allow list: if isSuper();
+      allow create: if isSuper() && validRestaurant(request.resource.data)
+        && request.resource.data.restaurantId == rid;
+      allow update: if canManage(rid) && validRestaurant(request.resource.data)
+        && (isSuper() || request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+              ['name', 'logoUrl', 'description', 'address', 'phone', 'whatsapp', 'email',
+               'openingHours', 'theme', 'orderingEnabled', 'updatedAt']));
+      allow delete: if false; // cascade delete runs on the server
+    }
+
+    match /categories/{id} {
+      allow read: if canManage(resource.data.restaurantId) || isPublic(resource.data.restaurantId);
+      allow create: if canManage(request.resource.data.restaurantId) && validCategory(request.resource.data);
+      allow update: if canManage(resource.data.restaurantId) && validCategory(request.resource.data)
+        && request.resource.data.restaurantId == resource.data.restaurantId;
+      allow delete: if canManage(resource.data.restaurantId);
+    }
+
+    match /menuItems/{itemId} {
+      allow read: if isSuper() || canManage(resource.data.restaurantId) || isPublic(resource.data.restaurantId);
+      allow create: if canManage(request.resource.data.restaurantId)
+        && validItem(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && categoryBelongs(request.resource.data)
+        && logged(itemId, request.resource.data.restaurantId, request.resource.data.lastLogId, 'item_create');
+      allow update: if canManage(resource.data.restaurantId)
+        && validItem(request.resource.data)
+        && request.resource.data.restaurantId == resource.data.restaurantId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.lastLogId != resource.data.lastLogId
+        && (request.resource.data.categoryId == resource.data.categoryId || categoryBelongs(request.resource.data))
+        && (request.resource.data.stockStatus != resource.data.stockStatus
+              ? stockLogged(itemId)
+              : logged(itemId, resource.data.restaurantId, request.resource.data.lastLogId, 'item_update'));
+      allow delete: if canManage(resource.data.restaurantId)
+        && logged(itemId, resource.data.restaurantId, 'del_' + itemId, 'item_delete');
+    }
+
+    // Append-only audit trail.
+    match /activityLogs/{logId} {
+      function itemDoc() { return /databases/$(database)/documents/menuItems/$(request.resource.data.itemId); }
+      function matchesItemWrite() {
+        let d = request.resource.data;
+        return d.action in ['item_create', 'item_update', 'stock_change']
+          ? getAfter(itemDoc()).data.lastLogId == logId && getAfter(itemDoc()).data.restaurantId == d.restaurantId
+          : d.action == 'item_delete'
+            ? logId == 'del_' + d.itemId && get(itemDoc()).data.restaurantId == d.restaurantId && !existsAfter(itemDoc())
+            : d.itemId == null;
+      }
+      allow read: if isSuper() || (resource.data.restaurantId != null && isManagerOf(resource.data.restaurantId));
+      allow create: if isStaff()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userName == me().name
+        && request.resource.data.timestamp == request.time
+        && (isSuper() || (request.resource.data.restaurantId != null
+              && isManagerOf(request.resource.data.restaurantId)
+              && request.resource.data.action in ['item_create', 'item_update', 'item_delete', 'stock_change',
+                   'category_create', 'category_update', 'category_delete', 'restaurant_update']))
+        && matchesItemWrite();
+      allow update, delete: if false;
+    }
+
+    match /plans/{id} {
+      allow read: if isStaff();
+      allow write: if isSuper();
+    }
+    match /subscriptions/{rid} {
+      allow get: if canManage(rid);
+      allow list: if isSuper();
+      allow write: if isSuper();
+    }
+    match /platform/settings {
+      allow read: if true;
+      allow write: if isSuper();
+    }
+  }
+}

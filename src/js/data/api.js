@@ -1,5 +1,4 @@
-// All reads and writes the screens perform. Works against any "store"
-// (Firestore in production, an in-browser store in demo mode).
+// All reads and writes the screens perform against the in-browser store.
 export const STOCK = { IN: 'in_stock', OUT: 'out_of_stock' };
 
 export function createApi(store) {

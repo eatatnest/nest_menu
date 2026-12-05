@@ -1,5 +1,4 @@
 // Sign-in guard, sidebar and hash router shared by both dashboards.
-// The guard only controls what is shown; Firestore rules enforce access.
 import '../../css/base.css';
 import '../../css/dashboard.css';
 import { getApi } from '../data/index.js';

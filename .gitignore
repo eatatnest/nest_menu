@@ -4,6 +4,4 @@ dist
 .env.local
 .env.production
 .vercel
-serviceAccount*.json
-*-firebase-adminsdk-*.json
 *.log

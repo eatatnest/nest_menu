@@ -1,5 +1,5 @@
-// In-browser stand-in for Firebase. Data stays in this browser and syncs
-// across its tabs. For trying the app only; it provides no security.
+// In-browser localStorage store. Data stays in this browser and syncs
+// across its tabs.
 import { demoSeed } from './demoSeed.js';
 import { runAdminAction } from '../../../server/adminActions.js';
 

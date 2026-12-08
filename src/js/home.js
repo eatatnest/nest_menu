@@ -225,7 +225,7 @@ function renderDetailSheet() {
             h('button', { type: 'button', 'aria-label': 'Decrease quantity', onClick: () => setBagQty(item.id, qty - 1) }, '−'),
             h('span', {}, String(qty)),
             h('button', { type: 'button', 'aria-label': 'Increase quantity', onClick: () => setBagQty(item.id, qty + 1) }, '+')),
-      h('a', { class: 'btn ghost', href: '/m/spice-garden' }, 'Full Digital Menu')));
+      h('a', { class: 'btn ghost', href: '/m/eat-at-nest' }, 'Full Digital Menu')));
 }
 
 function openBagSheet(focusNav = false) {
@@ -272,7 +272,7 @@ function renderBagSheet() {
               `Total: ${usd(total)}`,
               note.value.trim() && `Guest / Table: ${note.value.trim()}`,
             ].filter(Boolean).join('\n');
-            window.open(`https://wa.me/${waNumber('9876543210')}?text=${encodeURIComponent(summary)}`, '_blank', 'noopener');
+            window.open(`https://wa.me/${waNumber('9495201401')}?text=${encodeURIComponent(summary)}`, '_blank', 'noopener');
             toast('Order ready in WhatsApp');
           },
         }, 'Send order on WhatsApp'),
@@ -285,8 +285,8 @@ function renderBagSheet() {
     ...bagSection,
     h('div', { class: 'quick-nav' },
       h('p', { class: 'quick-nav-label' }, 'Explore Smart Digital Menu'),
-      h('a', { href: '/m/spice-garden' }, h('span', {}, 'Spice Garden — Full QR Menu'), h('span', {}, '→')),
-      h('a', { href: '/m/chai-corner' }, h('span', {}, 'Chai Corner — Cafe Menu'), h('span', {}, '→')),
+      h('a', { href: '/m/eat-at-nest' }, h('span', {}, 'eat@nest — Full QR & Photo Menu'), h('span', {}, '→')),
+      h('a', { href: '/m/spice-garden' }, h('span', {}, 'Spice Garden — Demo Menu'), h('span', {}, '→')),
       h('a', { href: '/login' }, h('span', {}, 'Restaurant Staff Sign In'), h('span', {}, '→'))));
 }
 
@@ -433,8 +433,8 @@ function renderHome() {
           h('nav', { id: 'cat-arc', class: 'cat-arc', 'aria-label': 'Drink and bakery categories' }),
           stage)),
       h('nav', { class: 'desktop-links', 'aria-label': 'Quick links' },
-        h('a', { href: '/m/spice-garden' }, 'Spice Garden Menu'),
-        h('a', { href: '/m/chai-corner' }, 'Chai Corner'),
+        h('a', { href: '/m/eat-at-nest' }, 'eat@nest Menu'),
+        h('a', { href: '/m/spice-garden' }, 'Spice Garden'),
         h('a', { href: '/login' }, 'Staff Sign In'))));
 
   renderCategories();

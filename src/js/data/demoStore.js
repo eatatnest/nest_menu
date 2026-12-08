@@ -3,7 +3,7 @@
 import { demoSeed } from './demoSeed.js';
 import { runAdminAction } from '../../../server/adminActions.js';
 
-const KEY = 'smart-menu-demo-v1';
+const KEY = 'smart-menu-demo-v2';
 const SESSION = 'smart-menu-demo-user';
 
 export function createDemoStore({ storage = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {

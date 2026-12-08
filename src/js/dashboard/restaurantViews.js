@@ -123,6 +123,8 @@ export function categories(el, ctx, rid) {
   const edit = (category) =>
     formDialog(category ? 'Edit category' : 'Add category', [
       { name: 'name', label: 'Category name', value: category?.name, validate: v.required('a category name', 50), wide: true },
+      { name: 'subtitle', label: 'Subtitle (optional)', value: category?.subtitle, validate: v.maxLen(120), wide: true },
+      { name: 'layout', label: 'Menu layout', type: 'select', value: category?.layout || 'list', options: [['list', 'Standard list'], ['grid', 'Card grid (2-column showcase)']], wide: true },
       { name: 'image', label: 'Category image (optional)', type: 'image', value: category?.imageUrl, wide: true },
       { name: 'status', label: 'Visibility', type: 'select', value: category?.status || 'active', options: [['active', 'Shown on menu'], ['hidden', 'Hidden']], wide: true },
     ], {
@@ -142,7 +144,7 @@ export function categories(el, ctx, rid) {
     if (!current.categories.length) return mount(list, empty('No categories yet', 'Categories group your menu, such as Starters or Drinks.'));
     mount(list, h('ol', { class: 'category-list' }, current.categories.map((c, i) => h('li', {},
       thumb(c.imageUrl, c.name),
-      h('div', { class: 'grow' }, h('strong', {}, c.name), h('span', {}, `${current.items.filter((x) => x.categoryId === c.id).length} items${c.status === 'hidden' ? ', hidden' : ''}`)),
+      h('div', { class: 'grow' }, h('strong', {}, c.name), h('span', {}, `${current.items.filter((x) => x.categoryId === c.id).length} items${c.layout === 'grid' ? ', card grid' : ''}${c.status === 'hidden' ? ', hidden' : ''}`)),
       h('div', { class: 'row-actions' },
         h('button', { class: 'btn ghost', type: 'button', 'aria-label': `Move ${c.name} up`, disabled: i === 0, onClick: () => move(i, -1) }, '↑'),
         h('button', { class: 'btn ghost', type: 'button', 'aria-label': `Move ${c.name} down`, disabled: i === current.categories.length - 1, onClick: () => move(i, 1) }, '↓'),

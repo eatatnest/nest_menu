@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 380" fill="none">
+  <defs>
+    <linearGradient id="strawGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#87D37C"/>
+      <stop offset="55%" stop-color="#5DB963"/>
+      <stop offset="100%" stop-color="#3E8E46"/>
+    </linearGradient>
+    <linearGradient id="cupBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#B97B4A"/>
+      <stop offset="22%" stop-color="#D9A372"/>
+      <stop offset="48%" stop-color="#E4B586"/>
+      <stop offset="78%" stop-color="#C88A58"/>
+      <stop offset="100%" stop-color="#9E6337"/>
+    </linearGradient>
+    <linearGradient id="cupSheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="82%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="creamBase" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#F7EFE4"/>
+      <stop offset="100%" stop-color="#E5D5C1"/>
+    </linearGradient>
+    <linearGradient id="caramelDrizzle" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E4963D"/>
+      <stop offset="50%" stop-color="#C46A1B"/>
+      <stop offset="100%" stop-color="#8C430C"/>
+    </linearGradient>
+    <radialGradient id="foamTop" cx="45%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="75%" stop-color="#F6ECE0"/>
+      <stop offset="100%" stop-color="#DFCCB6"/>
+    </radialGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#072416" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <!-- Green Straw -->
+  <g transform="rotate(24 176 92)">
+    <rect x="168" y="14" width="14" height="118" rx="6" fill="url(#strawGrad)"/>
+    <rect x="171" y="16" width="3.5" height="114" rx="2" fill="#FFFFFF" opacity="0.28"/>
+  </g>
+
+  <!-- Cup Body -->
+  <g filter="url(#softShadow)">
+    <path d="M74 134 L206 134 L186 346 C185 356 165 362 140 362 C115 362 95 356 94 346 Z" fill="url(#cupBody)"/>
+    <!-- Caramel inner swirls -->
+    <path d="M84 166 C112 182, 134 156, 160 174 C178 186, 194 170, 200 164 L196 202 C176 218, 152 192, 126 210 C104 224, 90 206, 81 198 Z" fill="#9A5322" opacity="0.24"/>
+    <path d="M90 282 C116 298, 146 276, 188 292 L185 338 C170 350, 114 352, 95 338 Z" fill="#7D3E16" opacity="0.22"/>
+    <!-- Gloss sheen & rim shadow -->
+    <path d="M74 134 L206 134 L186 346 C185 356 165 362 140 362 C115 362 95 356 94 346 Z" fill="url(#cupSheen)"/>
+    <ellipse cx="140" cy="134" rx="68" ry="11" fill="#F2E4D4"/>
+    <ellipse cx="140" cy="134" rx="65" ry="9" fill="#CFA074"/>
+  </g>
+
+  <!-- Qahwa Space Circular Emblem -->
+  <g transform="translate(140 248)">
+    <circle r="38" fill="#176D49" stroke="#FFFFFF" stroke-width="2.5"/>
+    <circle r="31" fill="none" stroke="#DFC78D" stroke-width="1.2" opacity="0.85"/>
+    <circle r="21" fill="#12583B"/>
+    <!-- Cup silhouette inside seal -->
+    <path d="M-8 -4 L8 -4 L6 10 C5.6 12.2 3.2 13 0 13 C-3.2 13 -5.6 12.2 -6 10 Z" fill="#FFFFFF"/>
+    <rect x="-10" y="-7" width="20" height="3" rx="1.5" fill="#DFC78D"/>
+    <path d="M-4 -10 C-4 -14 0 -13 0 -17 M3 -10 C3 -13 6 -13 6 -16" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Clear Cup Rim Lip -->
+  <path d="M68 128 C68 121 100 116 140 116 C180 116 212 121 212 128 C212 135 180 140 140 140 C100 140 68 135 68 128 Z" fill="#FFFFFF" fill-opacity="0.72" stroke="#FFFFFF" stroke-width="1.5"/>
+
+  <!-- Whipped Cream Mound -->
+  <g>
+    <!-- Bottom puff ring -->
+    <path d="M76 128 C72 114 86 100 104 102 C116 96 164 96 176 102 C194 100 208 114 204 128 C186 135 94 135 76 128 Z" fill="url(#creamBase)"/>
+    <!-- Mid puff -->
+    <path d="M88 106 C84 90 102 78 122 80 C138 74 164 78 178 86 C192 94 190 110 176 114 C150 120 114 120 88 106 Z" fill="url(#foamTop)"/>
+    <!-- Top peak -->
+    <path d="M106 84 C104 68 122 56 136 52 C144 48 148 40 146 34 C154 42 158 54 166 64 C178 76 172 90 154 92 C136 95 112 94 106 84 Z" fill="url(#foamTop)"/>
+    <!-- Soft cream highlights -->
+    <path d="M98 110 C112 104 126 104 140 107" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+    <path d="M116 74 C126 68 138 66 146 60" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  </g>
+
+  <!-- Golden Caramel Drizzle -->
+  <g stroke="url(#caramelDrizzle)" stroke-linecap="round" fill="none">
+    <path d="M142 42 C128 52 156 58 124 68 C100 76 168 78 112 92 C86 98 184 96 96 114 C82 118 178 120 194 125" stroke-width="5.2"/>
+    <path d="M146 50 C162 62 124 72 168 84 C188 90 132 104 182 114" stroke-width="3.8" opacity="0.92"/>
+    <!-- Caramel drips down cup edge -->
+    <path d="M94 134 C94 146 98 156 96 168" stroke-width="4"/>
+    <path d="M178 134 C180 150 174 162 178 176" stroke-width="3.5"/>
+  </g>
+</svg>

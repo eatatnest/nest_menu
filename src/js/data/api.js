@@ -96,7 +96,13 @@ export function createApi(store) {
 
     // ---------- categories ----------
     async saveCategory(rid, existing, data) {
-      const fields = { name: data.name.trim(), imageUrl: data.imageUrl || '', status: data.status || 'active' };
+      const fields = {
+        name: data.name.trim(),
+        subtitle: (data.subtitle || '').trim(),
+        layout: data.layout === 'grid' ? 'grid' : 'list',
+        imageUrl: data.imageUrl || '',
+        status: data.status || 'active',
+      };
       const id = existing?.id || store.newId('categories');
       await store.commit([
         existing

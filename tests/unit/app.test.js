@@ -47,6 +47,12 @@ describe('data operations', () => {
     const { api } = await signedIn('admin@demo.test');
     await expect(api.createRestaurant('spice-garden', { name: 'Copy' })).rejects.toThrow('already taken');
   });
+  it('saves category subtitle and layout options', async () => {
+    const { api, store } = await signedIn('manager@demo.test');
+    const id = await api.saveCategory('spice-garden', null, { name: 'Smoothies', subtitle: 'Cold & fresh', layout: 'grid', displayOrder: 5 });
+    const [saved] = await store.getDocs('categories', [['name', 'Smoothies']]);
+    expect(saved).toMatchObject({ id, subtitle: 'Cold & fresh', layout: 'grid' });
+  });
 });
 
 describe('server admin actions', () => {

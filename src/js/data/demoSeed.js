@@ -16,11 +16,16 @@ export function demoSeed() {
   });
   restaurant('chai-corner', 'Chai Corner', { address: 'FC Road, Pune 411004', phone: '+91 91234 56780', theme: { accent: '#8a3b12', mode: 'light' }, createdAt: now - 86400000 * 3 });
 
-  const category = (id, rid, name, displayOrder) => put(`categories/${id}`, { restaurantId: rid, name, imageUrl: '', displayOrder, status: 'active' });
+  const category = (id, rid, name, displayOrder, extra = {}) =>
+    put(`categories/${id}`, { restaurantId: rid, name, subtitle: '', layout: 'list', imageUrl: '', displayOrder, status: 'active', ...extra });
   category('c-starters', 'spice-garden', 'Starters', 0);
   category('c-mains', 'spice-garden', 'Main course', 1);
   category('c-breads', 'spice-garden', 'Breads and rice', 2);
-  category('c-drinks', 'spice-garden', 'Drinks and desserts', 3);
+  category('c-juices', 'spice-garden', 'Juices & Shakes', 3, {
+    subtitle: 'Just the Way You Love It!',
+    layout: 'grid',
+  });
+  category('c-drinks', 'spice-garden', 'Drinks and desserts', 4);
   category('c-chai', 'chai-corner', 'Chai', 0);
 
   let n = 0;
@@ -41,6 +46,12 @@ export function demoSeed() {
   item(s, 'c-mains', 'Chana Masala', 220, 'vegan', 'Chickpeas in an onion and tomato masala with amchur.', { stockStatus: 'out_of_stock' });
   item(s, 'c-breads', 'Garlic Naan', 70, 'veg', 'Leavened bread brushed with garlic butter.');
   item(s, 'c-breads', 'Veg Biryani', 250, 'veg', 'Basmati rice layered with vegetables, saffron and fried onion. Served with raita.');
+  item(s, 'c-juices', 'Fresh Mango Shake', 160, 'veg', 'Thick Alphonso mango shake blended with chilled milk and ice cream.', { isBestseller: true, imageUrl: '/images/mango-shake.jpg' });
+  item(s, 'c-juices', 'Watermelon Cooler', 120, 'vegan', 'Cold-pressed sweet watermelon juice with fresh mint and black salt.', { isFeatured: true, imageUrl: '/images/watermelon-juice.jpg' });
+  item(s, 'c-juices', 'Valencia Orange Juice', 140, 'vegan', 'Freshly squeezed sweet oranges with zero added sugar.', { imageUrl: '/images/orange-juice.jpg' });
+  item(s, 'c-juices', 'Belgian Chocolate Shake', 180, 'veg', 'Rich dark chocolate milkshake topped with whipped cream and drizzle.', { isNewArrival: true, imageUrl: '/images/chocolate-shake.jpg' });
+  item(s, 'c-juices', 'Strawberry Smoothie', 170, 'veg', 'Fresh strawberries blended with creamy yogurt and honey.');
+  item(s, 'c-juices', 'Mint Lime Fizz', 110, 'vegan', 'Zesty fresh lime juice muddled with garden mint and sparkling soda.');
   item(s, 'c-drinks', 'Mango Lassi', 120, 'veg', 'Thick curd blended with Alphonso mango pulp.', { isNewArrival: true });
   item(s, 'c-drinks', 'Gulab Jamun', 110, 'veg', 'Two warm khoya dumplings in cardamom syrup.');
   item('chai-corner', 'c-chai', 'Masala Chai', 25, 'veg', 'Ginger and cardamom milk tea.', { isBestseller: true });

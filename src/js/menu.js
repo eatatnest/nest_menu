@@ -52,6 +52,33 @@ const labels = (item) => [
   item.isFeatured && badge("Chef's pick"),
 ].filter(Boolean);
 
+function flameIcon() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('fill', 'currentColor');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M12.5 2c.3 2.5-.9 4.2-2.2 5.6-1.1 1.2-1.8 2.4-1.8 3.9 0 .9.4 1.7 1 2.2-.4-.8-.3-1.8.3-2.5.4-.5.9-.9 1.3-1.4.2 1.1.8 1.9 1.6 2.6.8.7 1.3 1.5 1.3 2.7 0 1.7-1.3 3.1-3 3.1-1.9 0-3.3-1.5-3.3-3.5 0-1.5.7-2.9 1.5-4.1-.3.1-.6.3-.9.5C6.5 12.1 5.5 14 5.5 16c0 3.6 2.9 6.5 6.5 6.5s6.5-2.9 6.5-6.5c0-2.8-1.4-5.1-3-7.1-1-1.2-2-2.7-2.2-4.6-.1-.8-.1-1.5-.8-2.3Z');
+  svg.append(path);
+  return h('span', { class: 'flame-badge', title: 'Popular', 'aria-label': 'Popular' }, svg);
+}
+
+function gridCard(item) {
+  return h('li', { class: `showcase-card ${available(item) ? '' : 'out'}` },
+    h('button', { class: 'showcase-open', type: 'button', onClick: () => showItem(item.id) },
+      h('span', { class: 'showcase-media' },
+        item.imageUrl
+          ? h('img', { class: 'showcase-photo', src: item.imageUrl, alt: item.name, loading: 'lazy' })
+          : h('span', { class: 'showcase-photo is-empty', 'aria-hidden': 'true' }),
+        (item.isBestseller || item.isFeatured) && flameIcon(),
+        !available(item) && h('span', { class: 'showcase-sold' }, 'Out of stock')),
+      h('span', { class: 'showcase-title' }, item.name),
+      h('span', { class: 'showcase-price' }, money(item.price))));
+}
+
 function card(item, categoryName) {
   return h('li', { class: `dish ${available(item) ? '' : 'out'}` },
     h('button', { class: 'dish-open', type: 'button', onClick: () => showItem(item.id) },
@@ -139,10 +166,18 @@ function renderList() {
       ? empty('No dishes match', 'Try another word or clear the filters.')
       : empty('Menu coming soon', 'This restaurant has not added any dishes yet.'));
   const focused = document.activeElement?.getAttribute?.('aria-label');
-  mount(list, groups.map(({ category, items }) =>
-    h('section', {},
+  mount(list, groups.map(({ category, items }) => {
+    const isGrid = category.layout === 'grid';
+    const ordered = isGrid
+      ? [...items].sort((a, b) => Number(!!(b.isBestseller || b.isFeatured)) - Number(!!(a.isBestseller || a.isFeatured)))
+      : items;
+    return h('section', { class: isGrid ? 'menu-section showcase-section' : 'menu-section' },
       h('h2', {}, category.imageUrl && thumb(category.imageUrl, '', 'category-photo'), category.name),
-      h('ul', { class: 'dishes' }, items.map((i) => card(i, category.name))))));
+      category.subtitle && h('p', { class: 'category-subtitle' }, category.subtitle),
+      isGrid
+        ? h('ul', { class: 'showcase-grid' }, ordered.map((i) => gridCard(i)))
+        : h('ul', { class: 'dishes' }, ordered.map((i) => card(i, category.name))));
+  }));
   if (focused) list.querySelector(`[aria-label="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 }
 

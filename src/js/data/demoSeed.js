@@ -44,17 +44,12 @@ export function demoSeed() {
   category('c-drinks', 'spice-garden', 'Drinks and desserts', 4);
   category('c-chai', 'chai-corner', 'Chai', 0);
 
-  // eat@nest categories
+  // eat@nest categories (4 minimal groups)
   const ean = 'eat-at-nest';
-  category('c-ean-fries', ean, 'Signature Loaded Fries', 0, { subtitle: 'Home of Loaded Fries' });
-  category('c-ean-rolls', ean, 'Nest Special Rolls', 1);
-  category('c-ean-starters', ean, 'Crispy Starters', 2);
-  category('c-ean-burger', ean, 'Burger & Platter', 3);
-  category('c-ean-juice', ean, 'Fresh Juices', 4);
-  category('c-ean-lime', ean, 'Lime & Sharbath', 5);
-  category('c-ean-mojito', ean, 'Mojito', 6);
-  category('c-ean-shakes', ean, 'Shakes', 7, { layout: 'grid', subtitle: 'Cold & Creamy' });
-  category('c-ean-fizz', ean, 'Fizz & Chill', 8);
+  category('c-ean-fries', ean, 'Loaded Fries', 0, { subtitle: 'Home of Loaded Fries' });
+  category('c-ean-rolls', ean, 'Rolls, Burgers & Starters', 1, { subtitle: 'Rolls, burgers, momos & platters' });
+  category('c-ean-shakes', ean, 'Shakes & Juices', 2, { layout: 'grid', subtitle: 'Cold shakes & fresh pressed juices' });
+  category('c-ean-mojito', ean, 'Mojitos, Lime & Fizz', 3, { subtitle: 'Mojitos, limes, sharbath & sodas' });
 
   let n = 0;
   const item = (rid, categoryId, name, price, foodType, description, extra = {}) => {
@@ -99,35 +94,35 @@ export function demoSeed() {
   item(ean, 'c-ean-rolls', 'Jumbo Roll', 140, 'nonveg', 'Extra-large Nest special loaded chicken roll.');
   item(ean, 'c-ean-rolls', 'Crab Roll', 150, 'nonveg', 'Crispy crab sticks rolled with crunchy slaw and sauce.');
 
-  item(ean, 'c-ean-starters', 'Fried Momos (5 pcs)', 100, 'nonveg', 'Crispy golden fried momos served with spicy dip.');
-  item(ean, 'c-ean-starters', 'Fried Momos (10 pcs)', 170, 'nonveg', 'Sharing platter of 10 crispy fried momos.');
-  item(ean, 'c-ean-starters', 'Chicken Nuggets (6 pcs)', 100, 'nonveg', '6 golden-fried tender chicken nuggets.');
-  item(ean, 'c-ean-starters', 'Chicken Nuggets (10 pcs)', 150, 'nonveg', '10 golden-fried tender chicken nuggets.');
-  item(ean, 'c-ean-starters', 'Crispy Crab (5 pcs)', 150, 'nonveg', '5 crunchy seasoned crab bites.');
-  item(ean, 'c-ean-starters', 'Zinger Chipotle', 110, 'nonveg', 'Smoky chipotle-glazed crispy zinger.');
+  item(ean, 'c-ean-rolls', 'Fried Momos (5 pcs)', 100, 'nonveg', 'Crispy golden fried momos served with spicy dip.');
+  item(ean, 'c-ean-rolls', 'Fried Momos (10 pcs)', 170, 'nonveg', 'Sharing platter of 10 crispy fried momos.');
+  item(ean, 'c-ean-rolls', 'Chicken Nuggets (6 pcs)', 100, 'nonveg', '6 golden-fried tender chicken nuggets.');
+  item(ean, 'c-ean-rolls', 'Chicken Nuggets (10 pcs)', 150, 'nonveg', '10 golden-fried tender chicken nuggets.');
+  item(ean, 'c-ean-rolls', 'Crispy Crab (5 pcs)', 150, 'nonveg', '5 crunchy seasoned crab bites.');
+  item(ean, 'c-ean-rolls', 'Zinger Chipotle', 110, 'nonveg', 'Smoky chipotle-glazed crispy zinger.');
 
-  item(ean, 'c-ean-burger', 'Zinger Mini Burger', 60, 'nonveg', 'Crispy zinger patty in a toasted mini bun.');
-  item(ean, 'c-ean-burger', 'Zinger Cheesy Burger', 120, 'nonveg', 'Melted cheese slice over crispy zinger fillet.', { isBestseller: true });
-  item(ean, 'c-ean-burger', 'French Fries', 70, 'vegan', 'Classic salted golden french fries.');
-  item(ean, 'c-ean-burger', 'Peri Peri Fries', 80, 'vegan', 'Tossed in house peri-peri spice blend.');
-  item(ean, 'c-ean-burger', 'Nest Special Platter', 209, 'nonveg', '2 Fried Momos, 2 Chicken Nuggets, 2 Crispy Crabs, 1 Mini Burger, 1 Mini Classic Fries, 1 Dip Sauce & 2 Tea / 1 Lime.', { isFeatured: true, isBestseller: true });
+  item(ean, 'c-ean-rolls', 'Zinger Mini Burger', 60, 'nonveg', 'Crispy zinger patty in a toasted mini bun.');
+  item(ean, 'c-ean-rolls', 'Zinger Cheesy Burger', 120, 'nonveg', 'Melted cheese slice over crispy zinger fillet.', { isBestseller: true });
+  item(ean, 'c-ean-rolls', 'French Fries', 70, 'vegan', 'Classic salted golden french fries.');
+  item(ean, 'c-ean-rolls', 'Peri Peri Fries', 80, 'vegan', 'Tossed in house peri-peri spice blend.');
+  item(ean, 'c-ean-rolls', 'Nest Special Platter', 209, 'nonveg', '2 Fried Momos, 2 Chicken Nuggets, 2 Crispy Crabs, 1 Mini Burger, 1 Mini Classic Fries, 1 Dip Sauce & 2 Tea / 1 Lime.', { isFeatured: true, isBestseller: true });
 
-  item(ean, 'c-ean-juice', 'Anar Juice', 70, 'vegan', 'Freshly pressed pomegranate juice.');
-  item(ean, 'c-ean-juice', 'Apple Juice', 70, 'vegan', 'Crisp chilled apple juice.');
-  item(ean, 'c-ean-juice', 'Grape Juice', 50, 'vegan', 'Sweet fresh grape juice.');
-  item(ean, 'c-ean-juice', 'Mango Juice', 70, 'vegan', 'Rich Alphonso mango juice.', { imageUrl: '/images/mango-shake.jpg' });
-  item(ean, 'c-ean-juice', 'Orange Juice', 50, 'vegan', 'Freshly squeezed sweet orange juice.', { imageUrl: '/images/orange-juice.jpg' });
-  item(ean, 'c-ean-juice', 'Pineapple Juice', 50, 'vegan', 'Refreshing golden pineapple juice.');
+  item(ean, 'c-ean-shakes', 'Anar Juice', 70, 'vegan', 'Freshly pressed pomegranate juice.');
+  item(ean, 'c-ean-shakes', 'Apple Juice', 70, 'vegan', 'Crisp chilled apple juice.');
+  item(ean, 'c-ean-shakes', 'Grape Juice', 50, 'vegan', 'Sweet fresh grape juice.');
+  item(ean, 'c-ean-shakes', 'Mango Juice', 70, 'vegan', 'Rich Alphonso mango juice.', { imageUrl: '/images/mango-shake.jpg' });
+  item(ean, 'c-ean-shakes', 'Orange Juice', 50, 'vegan', 'Freshly squeezed sweet orange juice.', { imageUrl: '/images/orange-juice.jpg' });
+  item(ean, 'c-ean-shakes', 'Pineapple Juice', 50, 'vegan', 'Refreshing golden pineapple juice.');
 
-  item(ean, 'c-ean-lime', 'Fresh Lime', 25, 'vegan', 'Classic chilled fresh lime.');
-  item(ean, 'c-ean-lime', 'Blue Lime', 30, 'vegan', 'Cool blue curaçao lime.');
-  item(ean, 'c-ean-lime', 'Mint Lime', 30, 'vegan', 'Fresh mint muddled with zesty lime.');
-  item(ean, 'c-ean-lime', 'Chilly Lime', 30, 'vegan', 'Sweet, tangy, and spicy green chilly lime.');
-  item(ean, 'c-ean-lime', 'Dark Lime', 35, 'vegan', 'Signature dark spiced lime cooler.');
-  item(ean, 'c-ean-lime', 'Grape Lime', 35, 'vegan', 'Grape infused fresh lime.');
-  item(ean, 'c-ean-lime', 'Pineapple Lime', 35, 'vegan', 'Tropical pineapple fresh lime.');
-  item(ean, 'c-ean-lime', 'Sharbath', 20, 'vegan', 'Traditional nannari sharbath.');
-  item(ean, 'c-ean-lime', 'Milk Sharbath', 35, 'veg', 'Chilled creamy milk sharbath.');
+  item(ean, 'c-ean-mojito', 'Fresh Lime', 25, 'vegan', 'Classic chilled fresh lime.');
+  item(ean, 'c-ean-mojito', 'Blue Lime', 30, 'vegan', 'Cool blue curaçao lime.');
+  item(ean, 'c-ean-mojito', 'Mint Lime', 30, 'vegan', 'Fresh mint muddled with zesty lime.');
+  item(ean, 'c-ean-mojito', 'Chilly Lime', 30, 'vegan', 'Sweet, tangy, and spicy green chilly lime.');
+  item(ean, 'c-ean-mojito', 'Dark Lime', 35, 'vegan', 'Signature dark spiced lime cooler.');
+  item(ean, 'c-ean-mojito', 'Grape Lime', 35, 'vegan', 'Grape infused fresh lime.');
+  item(ean, 'c-ean-mojito', 'Pineapple Lime', 35, 'vegan', 'Tropical pineapple fresh lime.');
+  item(ean, 'c-ean-mojito', 'Sharbath', 20, 'vegan', 'Traditional nannari sharbath.');
+  item(ean, 'c-ean-mojito', 'Milk Sharbath', 35, 'veg', 'Chilled creamy milk sharbath.');
 
   item(ean, 'c-ean-mojito', 'Blue Curaçao Mojito', 80, 'vegan', 'Sparkling mint & blue curaçao mojito.');
   item(ean, 'c-ean-mojito', 'Green Apple Mojito', 80, 'vegan', 'Crisp green apple fizz mojito.');
@@ -144,9 +139,9 @@ export function demoSeed() {
   item(ean, 'c-ean-shakes', 'Mango Shake', 80, 'veg', 'Thick Alphonso mango milkshake.', { imageUrl: '/images/mango-shake.jpg' });
   item(ean, 'c-ean-shakes', 'Tender Coconut Shake', 80, 'veg', 'Refreshing tender coconut cream shake.');
 
-  item(ean, 'c-ean-fizz', 'Lime Soda', 25, 'vegan', 'Sparkling fresh lime soda.');
-  item(ean, 'c-ean-fizz', 'Chilly Soda', 30, 'vegan', 'Zesty chilly lime soda.');
-  item(ean, 'c-ean-fizz', 'Soda Sharbath', 25, 'vegan', 'Fizzy nannari soda sharbath.');
+  item(ean, 'c-ean-mojito', 'Lime Soda', 25, 'vegan', 'Sparkling fresh lime soda.');
+  item(ean, 'c-ean-mojito', 'Chilly Soda', 30, 'vegan', 'Zesty chilly lime soda.');
+  item(ean, 'c-ean-mojito', 'Soda Sharbath', 25, 'vegan', 'Fizzy nannari soda sharbath.');
 
   const user = (uid, name, email, role, restaurantId) =>
     put(`users/${uid}`, { uid, name, email, role, restaurantId, status: 'active', createdAt: now - 86400000 * 10 });

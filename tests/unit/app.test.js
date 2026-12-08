@@ -83,10 +83,10 @@ describe('server admin actions', () => {
   });
   it('deletes a restaurant with its data and unassigns managers', async () => {
     const { api, store } = await signedIn('admin@demo.test');
-    await api.admin('deleteRestaurant', { restaurantId: 'spice-garden' });
-    expect(await store.getDocs('menuItems', [['restaurantId', 'spice-garden']])).toHaveLength(0);
-    expect(await store.getDocs('categories', [['restaurantId', 'spice-garden']])).toHaveLength(0);
+    await api.admin('deleteRestaurant', { restaurantId: 'eat-at-nest' });
+    expect(await store.getDocs('menuItems', [['restaurantId', 'eat-at-nest']])).toHaveLength(0);
+    expect(await store.getDocs('categories', [['restaurantId', 'eat-at-nest']])).toHaveLength(0);
     expect((await store.getDocs('users', [['uid', 'demo-manager']]))[0].restaurantId).toBe('');
-    expect(await store.getDocs('restaurants', [['restaurantId', 'spice-garden']])).toHaveLength(0);
+    expect(await store.getDocs('restaurants', [['restaurantId', 'eat-at-nest']])).toHaveLength(0);
   });
 });

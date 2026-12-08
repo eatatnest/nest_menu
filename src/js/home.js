@@ -17,47 +17,47 @@ function svgEl(tag, attrs = {}, children = []) {
 }
 
 const CATEGORIES = [
-  { id: 'hot-coffee', label: 'HOT COFFEE', defaultIndex: 1 },
-  { id: 'drinks', label: 'DRINKS', defaultIndex: 1 },
-  { id: 'hot-teas', label: 'HOT TEAS', defaultIndex: 0 },
-  { id: 'bakery', label: 'BAKERY', defaultIndex: 0 },
+  { id: 'loaded-fries', label: 'LOADED FRIES', defaultIndex: 1 },
+  { id: 'shakes', label: 'SHAKES', defaultIndex: 1 },
+  { id: 'mojito', label: 'MOJITO & FIZZ', defaultIndex: 0 },
+  { id: 'rolls-burger', label: 'ROLLS & BURGER', defaultIndex: 0 },
 ];
 
 const MENU_ITEMS = {
-  'hot-coffee': [
-    { id: 'hc-latte', name: 'Velvet Caramel Latte', price: 18, image: '/images/latte-bottle.png', desc: 'Slow-steamed milk folded over double-shot espresso with burnt-sugar caramel.' },
-    { id: 'hc-cap', name: 'Caramel Cappuccino', price: 24, image: '/images/hot-coffee.png', desc: 'Rich roasted espresso crowned with velvety microfoam and artisan caramel drizzle.' },
-    { id: 'hc-mocha', name: 'Espresso Dark Mocha', price: 22, image: '/images/mocha-bottle.png', desc: 'Single-origin dark cocoa melted into bold espresso and silky steamed milk.' },
-    { id: 'hc-flat', name: 'Artisan Flat White', price: 20, image: '/images/hot-coffee.png', desc: 'Ristretto espresso balanced with glossy, micro-textured whole milk.' },
+  'loaded-fries': [
+    { id: 'lf-lays', name: 'Lays Loaded', price: 60, image: '/images/croissant.svg', desc: 'Crispy Lays topped with signature Nest sauces.' },
+    { id: 'lf-cheese', name: 'Cheese Inferno Fries', price: 180, image: '/images/croissant.svg', desc: 'Molten cheese and fiery peri-peri loaded fries.' },
+    { id: 'lf-chicken', name: 'Extra Chicken Fries', price: 150, image: '/images/croissant.svg', desc: 'Loaded fries piled high with crispy seasoned chicken.' },
+    { id: 'lf-peri', name: 'Peri-Peri Loaded Fries', price: 140, image: '/images/croissant.svg', desc: 'Tangy peri-peri fries with signature cheese sauce.' },
   ],
-  drinks: [
-    { id: 'dr-latte', name: 'Iced Caramel Latte', price: 18, image: '/images/latte-bottle.png', desc: 'Chilled espresso shaken with velvety caramel cream in a cold-brew glass bottle.' },
-    { id: 'dr-frap', name: 'Caramel Frappuccino', price: 30, image: '/images/caramel-frappuccino.svg', desc: 'Signature blended iced espresso swirled with buttery caramel, whipped cream, and golden drizzle.' },
-    { id: 'dr-mocha', name: 'Iced Mocha Latte', price: 22, image: '/images/mocha-bottle.png', desc: 'Cold-pressed dark chocolate espresso brewed smooth and bottled chilled.' },
-    { id: 'dr-matcha', name: 'Matcha Green Frappe', price: 26, image: '/images/matcha-frappe.svg', desc: 'Ceremonial Uji matcha blended over ice with sweet cream and whipped topping.' },
+  shakes: [
+    { id: 'sh-coffee', name: 'Cold Coffee', price: 80, image: '/images/latte-bottle.png', desc: 'Smooth iced coffee shake blended chilled.' },
+    { id: 'sh-boost', name: 'Cold Boost', price: 80, image: '/images/caramel-frappuccino.svg', desc: 'Chilled malted chocolate Boost shake topped with cream.' },
+    { id: 'sh-mocha', name: 'Chikku & Mocha', price: 80, image: '/images/mocha-bottle.png', desc: 'Thick creamy shake served chilled.' },
+    { id: 'sh-mango', name: 'Mango Shake', price: 80, image: '/images/matcha-frappe.svg', desc: 'Thick Alphonso mango milkshake.' },
   ],
-  'hot-teas': [
-    { id: 'ht-chai', name: 'Spiced Masala Chai', price: 14, image: '/images/masala-chai.svg', desc: 'Assam black tea simmered with crushed green cardamom, ginger, and cinnamon bark.' },
-    { id: 'ht-karak', name: 'Cardamom Karak', price: 16, image: '/images/hot-coffee.png', desc: 'Slow-brewed evaporated milk tea infused with saffron strands and aromatic cardamom.' },
-    { id: 'ht-matcha', name: 'Ceremonial Matcha', price: 22, image: '/images/matcha-frappe.svg', desc: 'Whisked stone-ground green tea served smooth, vibrant, and naturally sweet.' },
-    { id: 'ht-mint', name: 'Moroccan Mint Tea', price: 15, image: '/images/masala-chai.svg', desc: 'Crisp garden spearmint steeped with gunpowder green tea leaves.' },
+  mojito: [
+    { id: 'mj-lemon', name: 'Lemon Mint Mojito', price: 80, image: '/images/matcha-frappe.svg', desc: 'Classic lemon and garden mint sparkling mojito.' },
+    { id: 'mj-lime', name: 'Fresh Lime', price: 25, image: '/images/masala-chai.svg', desc: 'Classic chilled fresh lime.' },
+    { id: 'mj-blue', name: 'Blue Curaçao Mojito', price: 80, image: '/images/matcha-frappe.svg', desc: 'Sparkling mint & blue curaçao mojito.' },
+    { id: 'mj-soda', name: 'Lime Soda', price: 25, image: '/images/masala-chai.svg', desc: 'Sparkling fresh lime soda.' },
   ],
-  bakery: [
-    { id: 'bk-croissant', name: 'Butter Croissant', price: 12, image: '/images/croissant.svg', desc: 'Flaky 27-layer French pastry baked golden every morning with cultured butter.' },
-    { id: 'bk-honey', name: 'Honey Almond Croissant', price: 16, image: '/images/croissant.svg', desc: 'Twice-baked croissant filled with toasted almond frangipane and warm honey glaze.' },
-    { id: 'bk-pair', name: 'Croissant & Latte Pair', price: 28, image: '/images/latte-bottle.png', desc: 'Warm flaky butter croissant paired with our chilled Iced Caramel Latte.' },
-    { id: 'bk-mocha-pair', name: 'Brioche & Mocha Set', price: 32, image: '/images/mocha-bottle.png', desc: 'Soft glazed brioche bun served alongside a chilled Iced Mocha bottle.' },
+  'rolls-burger': [
+    { id: 'rb-zinger', name: 'Zinger Roll', price: 120, image: '/images/croissant.svg', desc: 'Crispy zinger fillet wrapped in soft flatbread.' },
+    { id: 'rb-platter', name: 'Nest Special Platter', price: 209, image: '/images/croissant.svg', desc: '2 Fried Momos, 2 Nuggets, 2 Crispy Crabs, 1 Mini Burger, Fries, Dip & 2 Tea / 1 Lime.' },
+    { id: 'rb-burger', name: 'Zinger Cheesy Burger', price: 120, image: '/images/croissant.svg', desc: 'Melted cheese slice over crispy zinger fillet.' },
+    { id: 'rb-momos', name: 'Fried Momos (5 pcs)', price: 100, image: '/images/croissant.svg', desc: 'Crispy golden fried momos served with spicy dip.' },
   ],
 };
 
 const ALL_ITEMS = Object.values(MENU_ITEMS).flat();
-const usd = (n) => `$${Number(n).toFixed(2)}`;
+const usd = (n) => `₹${Number(n)}`;
 
 let bag = {};
 try { bag = JSON.parse(sessionStorage.getItem(BAG_KEY)) || {}; } catch { /* ignore */ }
 
 const state = {
-  category: 'drinks',
+  category: 'shakes',
   index: 1,
 };
 
@@ -98,7 +98,7 @@ function bagIcon() {
 }
 
 function categoryIcon(id) {
-  if (id === 'hot-coffee') {
+  if (id === 'loaded-fries') {
     return svgEl('svg', { viewBox: '0 0 36 36', fill: 'none', 'aria-hidden': 'true' }, [
       svgEl('rect', { x: '9', y: '10', width: '18', height: '5', rx: '2.5', fill: '#E79654' }),
       svgEl('rect', { x: '8', y: '16.5', width: '20', height: '5', rx: '2.5', fill: '#F1B27A' }),
@@ -106,7 +106,7 @@ function categoryIcon(id) {
       svgEl('path', { d: 'M13 7c0-1.5 1.5-2 1.5-3.2M18 7c0-1.5 1.5-2 1.5-3.2M23 7c0-1.5 1.5-2 1.5-3.2', stroke: '#D97E3B', 'stroke-width': '1.6', 'stroke-linecap': 'round' }),
     ]);
   }
-  if (id === 'drinks') {
+  if (id === 'shakes') {
     return svgEl('svg', { viewBox: '0 0 36 36', fill: 'none', 'aria-hidden': 'true' }, [
       svgEl('path', { d: 'M19.5 6.5L22.5 12', stroke: '#D88440', 'stroke-width': '2', 'stroke-linecap': 'round' }),
       svgEl('path', { d: 'M11 12.5h14l-1.8 16a2 2 0 0 1-2 1.8h-6.4a2 2 0 0 1-2-1.8L11 12.5Z', fill: '#F4C697' }),
@@ -114,7 +114,7 @@ function categoryIcon(id) {
       svgEl('rect', { x: '10', y: '10.5', width: '16', height: '3', rx: '1.5', fill: '#E8A569' }),
     ]);
   }
-  if (id === 'hot-teas') {
+  if (id === 'mojito') {
     return svgEl('svg', { viewBox: '0 0 36 36', fill: 'none', 'aria-hidden': 'true' }, [
       svgEl('path', { d: 'M24.5 16.5h2.2a2.8 2.8 0 0 1 0 5.6h-2.5', stroke: '#DF8E4E', 'stroke-width': '2', 'stroke-linecap': 'round' }),
       svgEl('path', { d: 'M8.5 14h16.5v5.8a8.25 8.25 0 0 1-16.5 0V14Z', fill: '#F0AF74' }),

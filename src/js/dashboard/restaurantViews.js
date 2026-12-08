@@ -2,8 +2,8 @@
 // when working inside any restaurant.
 import QRCode from 'qrcode';
 import { h, mount } from '../ui/dom.js';
-import { empty, failed, formDialog, buildForm, confirmDialog, badge, switchControl, thumb, run, toast } from '../ui/components.js';
-import { withImage } from '../ui/image.js';
+import { empty, failed, dialog, formDialog, buildForm, confirmDialog, badge, switchControl, thumb, run, toast } from '../ui/components.js';
+import { compress, withImage } from '../ui/image.js';
 import { live, pageHead, stats, table } from './shell.js';
 import { STOCK } from '../data/api.js';
 import { money, dateTime, DAYS, DAY_NAMES, defaultHours } from '../lib/format.js';
@@ -26,7 +26,9 @@ const data = (api, rid) => ({
 export function overview(el, ctx, rid, base) {
   const { api } = ctx;
   const body = h('div');
-  mount(el, pageHead('Overview', h('a', { class: 'btn ghost', href: `/m/${rid}`, target: '_blank' }, 'View customer menu')), body);
+  mount(el, pageHead('Overview',
+    h('a', { class: 'btn ghost', href: `${base}/photo-menu` }, 'Upload photo menu'),
+    h('a', { class: 'btn ghost', href: `/m/${rid}`, target: '_blank' }, 'View customer menu')), body);
   live(ctx, body, { ...data(api, rid), restaurant: (n, e) => api.watchRestaurant(rid, n, e) }, ({ items, categories, restaurant }) => {
     if (!restaurant) return mount(body, empty('Restaurant not found'));
     const recent = [...items].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);
@@ -236,9 +238,181 @@ export function qr(el, ctx, rid) {
   }).catch((e) => mount(body, failed(e)));
 }
 
+export function photoMenu(el, ctx, rid) {
+  const { api } = ctx;
+  let current = [];
+  const list = h('div');
+
+  const previewPhoto = (photo) => {
+    const d = dialog(photo.title || 'Menu photo');
+    mount(d.body, h('img', { class: 'photo-preview-full', src: photo.imageUrl, alt: photo.title || 'Menu photo' }));
+  };
+
+  const editTitle = (photo, index) => {
+    formDialog('Rename menu page', [
+      { name: 'title', label: 'Page title', value: photo.title, validate: v.maxLen(60), wide: true },
+    ], {
+      submitLabel: 'Save title',
+      success: 'Title updated',
+      onSubmit: ({ title }) => {
+        const next = current.map((p, i) => (i === index ? { ...p, title: title.trim() } : p));
+        return api.saveMenuPhotos(rid, next);
+      },
+    });
+  };
+
+  const move = (index, step) => {
+    const next = [...current];
+    [next[index], next[index + step]] = [next[index + step], next[index]];
+    return run(() => api.saveMenuPhotos(rid, next), 'Order saved');
+  };
+
+  const remove = (photo, index) => {
+    confirmDialog('Delete menu photo', `Remove "${photo.title || `Page ${index + 1}`}" from your photo menu?`, 'Delete photo', async () => {
+      const next = current.filter((_, i) => i !== index);
+      await api.saveMenuPhotos(rid, next);
+      if (photo.imageUrl) await api.store.removeFile(photo.imageUrl).catch(() => {});
+    }, 'Photo deleted');
+  };
+
+  const openUpload = () => {
+    let selected = [];
+    let urls = [];
+    const clearUrls = () => { urls.forEach((u) => URL.revokeObjectURL(u)); urls = []; };
+    const d = dialog('Upload photo menu', { onClose: clearUrls });
+    const titleInput = h('input', { id: 'pm-title', type: 'text', maxlength: 60, placeholder: 'e.g. Main Menu, Drinks, Specials (optional)' });
+    const fileInput = h('input', { id: 'pm-files', type: 'file', accept: 'image/jpeg,image/png,image/webp', multiple: true, class: 'dropzone-input' });
+    const err = h('p', { class: 'field-error', role: 'alert' });
+    const previews = h('div', { class: 'multi-preview-grid' });
+    const countLabel = h('span', { class: 'dropzone-count' }, 'Drag & drop menu pages here, or click to browse');
+    const dropzone = h('label', { class: 'dropzone', for: 'pm-files' },
+      h('span', { class: 'dropzone-icon', 'aria-hidden': 'true' }, '📷'),
+      countLabel,
+      h('small', {}, 'JPG, PNG or WebP up to 10 MB · Select 1 or multiple pages'));
+    const saveBtn = h('button', { class: 'btn', type: 'submit', disabled: true }, 'Upload photos');
+
+    const renderPreviews = () => {
+      clearUrls();
+      saveBtn.disabled = !selected.length;
+      saveBtn.textContent = selected.length ? `Upload ${selected.length} photo${selected.length === 1 ? '' : 's'}` : 'Upload photos';
+      countLabel.textContent = selected.length
+        ? `${selected.length} photo${selected.length === 1 ? '' : 's'} ready to upload`
+        : 'Drag & drop menu pages here, or click to browse';
+      mount(previews, selected.map((file, idx) => {
+        const u = URL.createObjectURL(file);
+        urls.push(u);
+        return h('div', { class: 'multi-preview-item' },
+          h('img', { src: u, alt: file.name }),
+          h('button', {
+            type: 'button',
+            class: 'multi-preview-remove',
+            'aria-label': `Remove ${file.name}`,
+            onClick: () => { selected = selected.filter((_, j) => j !== idx); renderPreviews(); },
+          }, '×'));
+      }));
+    };
+
+    const addFiles = (fileList) => {
+      err.textContent = '';
+      const incoming = [...fileList];
+      const valid = incoming.filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type) && f.size <= 10 * 1024 * 1024);
+      if (valid.length !== incoming.length) {
+        err.textContent = 'Only JPG, PNG or WebP photos under 10 MB were kept.';
+      }
+      if (valid.length) selected = [...selected, ...valid];
+      renderPreviews();
+    };
+
+    fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value = ''; });
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('is-dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('is-dragover');
+      if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
+    });
+
+    const form = h('form', { class: 'form', novalidate: true },
+      h('div', { class: 'fields' },
+        h('div', { class: 'field wide' },
+          h('label', { for: 'pm-title' }, 'Page title (optional)'),
+          titleInput,
+          h('p', { class: 'hint' }, 'Leave blank to auto-number as Page 1, Page 2, etc.')),
+        h('div', { class: 'field wide' },
+          h('span', { class: 'field-label' }, 'Menu photos'),
+          dropzone,
+          fileInput,
+          err,
+          previews)),
+      h('div', { class: 'actions' },
+        h('button', { class: 'btn ghost', type: 'button', onClick: d.close }, 'Cancel'),
+        saveBtn));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selected.length) return;
+      const titleErr = v.maxLen(60)(titleInput.value);
+      if (titleErr) { err.textContent = titleErr; return titleInput.focus(); }
+      saveBtn.disabled = true;
+      const baseTitle = titleInput.value.trim();
+      const uploadedUrls = [];
+      const ok = await run(async () => {
+        const added = [];
+        for (let i = 0; i < selected.length; i += 1) {
+          const blob = await compress(selected[i], 1200);
+          const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+          const url = await api.store.upload(`restaurants/${rid}/photo-menu/${crypto.randomUUID()}.${ext}`, blob);
+          uploadedUrls.push(url);
+          const pageNo = current.length + i + 1;
+          const title = baseTitle
+            ? (selected.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle)
+            : `Page ${pageNo}`;
+          added.push({ id: api.store.newId('menuPhotos'), title, imageUrl: url, createdAt: Date.now() });
+        }
+        try {
+          await api.saveMenuPhotos(rid, [...current, ...added]);
+        } catch (saveErr) {
+          await Promise.all(uploadedUrls.map((u) => api.store.removeFile(u).catch(() => {})));
+          throw saveErr;
+        }
+      }, `${selected.length} menu photo${selected.length === 1 ? '' : 's'} uploaded`);
+      if (ok) d.close();
+      else saveBtn.disabled = false;
+    });
+    d.body.append(form);
+  };
+
+  mount(el, pageHead('Photo menu',
+    h('a', { class: 'btn ghost', href: `/m/${rid}`, target: '_blank' }, 'View customer menu'),
+    h('button', { class: 'btn', type: 'button', onClick: openUpload }, 'Upload photo menu')), list);
+
+  live(ctx, list, { restaurant: (n, e) => api.watchRestaurant(rid, n, e) }, ({ restaurant }) => {
+    if (!restaurant) return mount(list, empty('Restaurant not found'));
+    current = Array.isArray(restaurant.menuPhotos) ? restaurant.menuPhotos : [];
+    if (!current.length) {
+      return mount(list, empty(
+        'No photo menu uploaded yet',
+        'Upload photos of your printed menu pages so customers can browse them right from your QR menu.',
+        h('button', { class: 'btn', type: 'button', onClick: openUpload }, 'Upload photo menu')));
+    }
+    mount(list, h('ul', { class: 'photo-menu-grid' }, current.map((p, i) =>
+      h('li', { class: 'photo-menu-card' },
+        h('button', { type: 'button', class: 'photo-menu-thumb', onClick: () => previewPhoto(p), 'aria-label': `Preview ${p.title || `Page ${i + 1}`}` },
+          h('img', { src: p.imageUrl, alt: p.title || `Menu page ${i + 1}`, loading: 'lazy' })),
+        h('div', { class: 'photo-menu-body' },
+          h('strong', {}, p.title || `Page ${i + 1}`),
+          h('div', { class: 'row-actions' },
+            h('button', { class: 'btn ghost', type: 'button', 'aria-label': `Move ${p.title || `Page ${i + 1}`} left`, disabled: i === 0, onClick: () => move(i, -1) }, '←'),
+            h('button', { class: 'btn ghost', type: 'button', 'aria-label': `Move ${p.title || `Page ${i + 1}`} right`, disabled: i === current.length - 1, onClick: () => move(i, 1) }, '→'),
+            h('button', { class: 'btn ghost', type: 'button', onClick: () => editTitle(p, i) }, 'Rename'),
+            h('button', { class: 'btn ghost danger-text', type: 'button', onClick: () => remove(p, i) }, 'Delete')))))));
+  });
+}
+
 export const RESTAURANT_PAGES = {
   '': ['Overview', overview],
   items: ['Menu items', items],
+  'photo-menu': ['Photo menu', photoMenu],
   categories: ['Categories', categories],
   stock: ['Stock', stock],
   settings: ['Settings', settings],

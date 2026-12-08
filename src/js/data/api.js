@@ -136,6 +136,11 @@ export function createApi(store) {
         { type: 'update', path: `restaurants/${id}`, data: { ...patch, updatedAt: store.serverTime() } },
         log({ restaurantId: id, action, itemName: patch.name || '', newValue: patch.status || null }),
       ]),
+    saveMenuPhotos: (rid, menuPhotos) =>
+      store.commit([
+        { type: 'update', path: `restaurants/${rid}`, data: { menuPhotos, updatedAt: store.serverTime() } },
+        log({ restaurantId: rid, action: 'photo_menu_update', itemName: 'Photo menu', newValue: menuPhotos.length }),
+      ]),
 
     // ---------- platform (super admin) ----------
     savePlan: (existing, data) =>

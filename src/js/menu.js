@@ -13,6 +13,7 @@ let cart = {};
 try { cart = JSON.parse(sessionStorage.getItem(cartKey)) || {}; } catch { /* storage unavailable */ }
 let openItem = null; // { id, view }
 let cartView = null;
+let photoViewer = null; // { index, zoomed, view }
 
 const FOOD = { veg: 'Veg', nonveg: 'Non-veg', vegan: 'Vegan' };
 const mark = (type) => h('span', { class: `mark ${type}`, title: FOOD[type], role: 'img', 'aria-label': FOOD[type] });
@@ -143,6 +144,74 @@ function renderCart() {
     }, 'Send order on WhatsApp'));
 }
 
+function showPhotoMenu(startIndex = 0) {
+  const photos = state.restaurant?.menuPhotos || [];
+  if (!photos.length) return;
+  const view = dialog('Photo Menu', {
+    className: 'sheet photo-viewer-dialog',
+    onClose: () => { photoViewer = null; },
+  });
+  photoViewer = { index: Math.max(0, Math.min(startIndex, photos.length - 1)), zoomed: false, view };
+  renderPhotoViewer();
+}
+
+function renderPhotoViewer() {
+  if (!photoViewer) return;
+  const photos = state.restaurant?.menuPhotos || [];
+  if (!photos.length) return photoViewer.view.close();
+  const idx = Math.max(0, Math.min(photoViewer.index, photos.length - 1));
+  photoViewer.index = idx;
+  const current = photos[idx];
+  const stage = h('div', { class: `photo-viewer-stage ${photoViewer.zoomed ? 'is-zoomed' : ''}` },
+    h('button', {
+      type: 'button',
+      class: 'photo-zoom-wrap',
+      'aria-label': photoViewer.zoomed ? 'Zoom out menu photo' : 'Zoom in menu photo',
+      onClick: () => { photoViewer.zoomed = !photoViewer.zoomed; renderPhotoViewer(); },
+    }, h('img', { src: current.imageUrl, alt: current.title || `Menu page ${idx + 1}` })));
+
+  mount(photoViewer.view.body,
+    stage,
+    h('div', { class: 'photo-viewer-bar' },
+      h('div', { class: 'photo-viewer-meta' },
+        h('strong', {}, current.title || `Page ${idx + 1}`),
+        h('span', {}, `${idx + 1} / ${photos.length} · Tap photo to ${photoViewer.zoomed ? 'fit' : 'zoom'}`)),
+      photos.length > 1 && h('div', { class: 'photo-viewer-nav' },
+        h('button', {
+          type: 'button',
+          class: 'btn ghost',
+          disabled: idx === 0,
+          onClick: () => { photoViewer.index = idx - 1; photoViewer.zoomed = false; renderPhotoViewer(); },
+        }, '← Prev'),
+        h('button', {
+          type: 'button',
+          class: 'btn',
+          disabled: idx === photos.length - 1,
+          onClick: () => { photoViewer.index = idx + 1; photoViewer.zoomed = false; renderPhotoViewer(); },
+        }, 'Next →'))));
+}
+
+function renderPhotoGallery() {
+  const host = document.getElementById('photo-menu');
+  if (!host) return;
+  const photos = state.restaurant?.menuPhotos || [];
+  host.hidden = !photos.length;
+  if (!photos.length) return mount(host);
+  mount(host,
+    h('div', { class: 'photo-strip-head' },
+      h('div', {},
+        h('h2', {}, 'Photo Menu'),
+        h('p', { class: 'category-subtitle' }, 'Tap any menu page to view full screen and zoom.')),
+      h('button', { type: 'button', class: 'btn ghost photo-open-all', onClick: () => showPhotoMenu(0) }, `View all (${photos.length})`)),
+    h('ul', { class: 'photo-strip' }, photos.map((p, i) =>
+      h('li', {},
+        h('button', { type: 'button', class: 'photo-strip-card', onClick: () => showPhotoMenu(i) },
+          h('span', { class: 'photo-strip-media' },
+            h('img', { src: p.imageUrl, alt: p.title || `Menu page ${i + 1}`, loading: 'lazy' }),
+            h('span', { class: 'photo-page-pill' }, `${i + 1} / ${photos.length}`)),
+          h('span', { class: 'photo-strip-title' }, p.title || `Page ${i + 1}`))))));
+}
+
 function visibleGroups() {
   const q = state.query.trim().toLowerCase();
   return state.categories
@@ -161,10 +230,13 @@ function renderList() {
   if (!list) return;
   if (!state.categories || !state.items) return mount(list, loading('Loading the menu'));
   const groups = visibleGroups();
-  if (!groups.length)
+  const hasPhotoMenu = Boolean(state.restaurant?.menuPhotos?.length);
+  if (!groups.length) {
+    if (!state.items.length && hasPhotoMenu) return mount(list);
     return mount(list, state.items.length
       ? empty('No dishes match', 'Try another word or clear the filters.')
       : empty('Menu coming soon', 'This restaurant has not added any dishes yet.'));
+  }
   const focused = document.activeElement?.getAttribute?.('aria-label');
   mount(list, groups.map(({ category, items }) => {
     const isGrid = category.layout === 'grid';
@@ -225,18 +297,22 @@ function renderPage() {
         }))),
       r.address && h('p', { class: 'address' }, r.address),
       h('div', { class: 'contact' },
+        r.menuPhotos?.length ? h('button', { type: 'button', class: 'contact-pill', onClick: () => showPhotoMenu(0) }, `Photo Menu (${r.menuPhotos.length})`) : null,
         r.phone && h('a', { href: `tel:${r.phone.replace(/[^\d+]/g, '')}` }, 'Call'),
         r.whatsapp && h('a', { href: `https://wa.me/${waNumber(r.whatsapp)}`, target: '_blank', rel: 'noopener' }, 'WhatsApp'),
         r.email && h('a', { href: `mailto:${r.email}` }, 'Email'),
         r.address && h('a', { href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.address)}`, target: '_blank', rel: 'noopener' }, 'Directions'))),
     state.platform?.announcement && h('p', { class: 'notice' }, state.platform.announcement),
+    h('section', { id: 'photo-menu', class: 'photo-menu-section', hidden: true }),
     h('div', { class: 'tools' }, search, h('div', { id: 'chips' })),
     h('main', { id: 'menu-list' }),
     h('footer', {}, `Prices in Indian rupees. ${state.platform?.platformName ? `Menu by ${state.platform.platformName}.` : ''}`),
     h('div', { id: 'cart-bar', class: 'cart-bar' }));
+  renderPhotoGallery();
   renderChips();
   renderList();
   renderCart();
+  renderPhotoViewer();
   if (hadFocus) search.focus();
 }
 

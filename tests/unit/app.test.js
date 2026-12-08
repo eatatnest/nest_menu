@@ -53,6 +53,14 @@ describe('data operations', () => {
     const [saved] = await store.getDocs('categories', [['name', 'Smoothies']]);
     expect(saved).toMatchObject({ id, subtitle: 'Cold & fresh', layout: 'grid' });
   });
+  it('saves photo menu pages and logs the update', async () => {
+    const { api, store } = await signedIn('manager@demo.test');
+    const pages = [{ id: 'p1', title: 'Main Menu', imageUrl: 'data:image/jpeg;base64,abc', createdAt: 1 }];
+    await api.saveMenuPhotos('spice-garden', pages);
+    const [restaurant] = await store.getDocs('restaurants', [['restaurantId', 'spice-garden']]);
+    expect(restaurant.menuPhotos).toEqual(pages);
+    expect(await logs(store)).toMatchObject([{ action: 'photo_menu_update', newValue: 1, userName: 'Tester' }]);
+  });
 });
 
 describe('server admin actions', () => {

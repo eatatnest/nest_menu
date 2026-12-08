@@ -253,19 +253,6 @@ function renderList() {
   if (focused) list.querySelector(`[aria-label="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 }
 
-function renderChips() {
-  const chips = document.getElementById('chips');
-  if (!chips || !state.categories) return;
-  const chip = (label, pressed, onClick) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(pressed), onClick }, label);
-  const pick = (key, value) => () => { state[key] = value; renderChips(); renderList(); };
-  mount(chips,
-    h('div', { class: 'chip-row', 'aria-label': 'Categories' },
-      chip('All', state.category === 'all', pick('category', 'all')),
-      state.categories.filter((c) => c.status === 'active').map((c) => chip(c.name, state.category === c.id, pick('category', c.id)))),
-    h('div', { class: 'chip-row diet', 'aria-label': 'Food type' },
-      [['all', 'Everything'], ['veg', 'Vegetarian'], ['vegan', 'Vegan'], ['nonveg', 'Non-veg']].map(([v, l]) => chip(l, state.diet === v, pick('diet', v)))));
-}
-
 function renderPage() {
   const r = state.restaurant;
   if (r === undefined) return mount(root, loading('Loading the menu'));
@@ -304,12 +291,11 @@ function renderPage() {
         r.address && h('a', { href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.address)}`, target: '_blank', rel: 'noopener' }, 'Directions'))),
     state.platform?.announcement && h('p', { class: 'notice' }, state.platform.announcement),
     h('section', { id: 'photo-menu', class: 'photo-menu-section', hidden: true }),
-    h('div', { class: 'tools' }, search, h('div', { id: 'chips' })),
+    h('div', { class: 'tools' }, search),
     h('main', { id: 'menu-list' }),
     h('footer', {}, `Prices in Indian rupees. ${state.platform?.platformName ? `Menu by ${state.platform.platformName}.` : ''}`),
     h('div', { id: 'cart-bar', class: 'cart-bar' }));
   renderPhotoGallery();
-  renderChips();
   renderList();
   renderCart();
   renderPhotoViewer();
@@ -331,7 +317,7 @@ async function start() {
     renderPage();
     if (r?.status === 'active' && !subscribed) {
       subscribed = true;
-      api.watchCategories(rid, (rows) => { state.categories = rows; renderChips(); renderList(); renderDetail(); }, unavailable);
+      api.watchCategories(rid, (rows) => { state.categories = rows; renderList(); renderDetail(); }, unavailable);
       api.watchItems(rid, (rows) => {
         const first = !state.items;
         const lost = rows.filter((i) => cart[i.id] && !available(i));

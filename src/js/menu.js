@@ -212,6 +212,47 @@ function renderPhotoGallery() {
           h('span', { class: 'photo-strip-title' }, p.title || `Page ${i + 1}`))))));
 }
 
+function renderHighlightsSlider() {
+  const host = document.getElementById('highlights-slider');
+  if (!host) return;
+  const highlights = (state.items || []).filter((i) => i.isFeatured || i.isNewArrival || i.isBestseller);
+  host.hidden = !highlights.length;
+  if (!highlights.length) return mount(host);
+
+  const track = h('ul', { class: 'highlights-track' }, highlights.map((item) => {
+    const tag = item.isNewArrival ? 'New Update' : item.isFeatured ? 'Special Dish' : 'Combo / Offer';
+    const tagClass = item.isNewArrival ? 'accent' : item.isFeatured ? 'gold' : 'veg';
+    return h('li', { class: 'highlight-slide' },
+      h('button', { type: 'button', class: 'highlight-open', onClick: () => showItem(item.id) },
+        h('span', { class: 'highlight-media' },
+          item.imageUrl
+            ? h('img', { src: item.imageUrl, alt: item.name, loading: 'lazy' })
+            : h('span', { class: 'highlight-empty', 'aria-hidden': 'true' }, item.name.trim().charAt(0).toUpperCase()),
+          h('span', { class: `badge ${tagClass} highlight-tag` }, tag)),
+        h('span', { class: 'highlight-body' },
+          h('strong', { class: 'highlight-title' }, item.name),
+          item.description && h('span', { class: 'highlight-desc' }, item.description),
+          h('span', { class: 'highlight-foot' },
+            h('span', { class: 'highlight-price' }, money(item.price)),
+            h('span', { class: 'highlight-cta' }, available(item) ? 'View →' : 'Out of stock')))));
+  }));
+
+  const scrollByCard = (dir) => {
+    const step = Math.max(240, track.clientWidth * 0.78);
+    track.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
+  mount(host,
+    h('div', { class: 'highlights-head' },
+      h('div', {},
+        h('h2', {}, 'Offers, Combos & Specials'),
+        h('p', { class: 'category-subtitle' }, 'New updates and chef specials')),
+      highlights.length > 1 && h('div', { class: 'highlights-nav' },
+        h('button', { type: 'button', class: 'btn ghost', 'aria-label': 'Previous slide', onClick: () => scrollByCard(-1) }, '←'),
+        h('button', { type: 'button', class: 'btn ghost', 'aria-label': 'Next slide', onClick: () => scrollByCard(1) }, '→'))),
+    track);
+}
+
 function visibleGroups() {
   const q = state.query.trim().toLowerCase();
   return state.categories
@@ -291,11 +332,13 @@ function renderPage() {
         r.address && h('a', { href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.address)}`, target: '_blank', rel: 'noopener' }, 'Directions'))),
     state.platform?.announcement && h('p', { class: 'notice' }, state.platform.announcement),
     h('section', { id: 'photo-menu', class: 'photo-menu-section', hidden: true }),
+    h('section', { id: 'highlights-slider', class: 'highlights-section', hidden: true }),
     h('div', { class: 'tools' }, search),
     h('main', { id: 'menu-list' }),
     h('footer', {}, `Prices in Indian rupees. ${state.platform?.platformName ? `Menu by ${state.platform.platformName}.` : ''}`),
     h('div', { id: 'cart-bar', class: 'cart-bar' }));
   renderPhotoGallery();
+  renderHighlightsSlider();
   renderList();
   renderCart();
   renderPhotoViewer();
@@ -323,7 +366,7 @@ async function start() {
         const lost = rows.filter((i) => cart[i.id] && !available(i));
         state.items = rows;
         lost.forEach((i) => { delete cart[i.id]; if (!first) toast(`${i.name} just went out of stock and was removed from your order.`, 'error'); });
-        renderList(); renderDetail(); renderCart();
+        renderHighlightsSlider(); renderList(); renderDetail(); renderCart();
       }, unavailable);
     }
   }, unavailable);

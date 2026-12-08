@@ -34,14 +34,14 @@ export function demoSeed() {
 
   const category = (id, rid, name, displayOrder, extra = {}) =>
     put(`categories/${id}`, { restaurantId: rid, name, subtitle: '', layout: 'list', imageUrl: '', displayOrder, status: 'active', ...extra });
-  category('c-starters', 'spice-garden', 'Starters', 0);
-  category('c-mains', 'spice-garden', 'Main course', 1);
-  category('c-breads', 'spice-garden', 'Breads and rice', 2);
+  category('c-starters', 'spice-garden', 'Starters', 0, { layout: 'grid' });
+  category('c-mains', 'spice-garden', 'Main course', 1, { layout: 'grid' });
+  category('c-breads', 'spice-garden', 'Breads and rice', 2, { layout: 'grid' });
   category('c-juices', 'spice-garden', 'Juices & Shakes', 3, {
     subtitle: 'Just the Way You Love It!',
     layout: 'grid',
   });
-  category('c-drinks', 'spice-garden', 'Drinks and desserts', 4);
+  category('c-drinks', 'spice-garden', 'Drinks and desserts', 4, { layout: 'grid' });
   category('c-chai', 'chai-corner', 'Chai', 0);
 
   // eat@nest categories (4 minimal groups)
